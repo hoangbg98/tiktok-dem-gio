@@ -1,0 +1,137 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Overlay đếm giờ</title>
+<style>
+@font-face{font-family:Alfa;src:url(fonts/alfa-vietnamese.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:Alfa;src:url(fonts/alfa-latin.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:Mont;font-weight:800;src:url(fonts/mont-vietnamese.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:Mont;font-weight:800;src:url(fonts/mont-latin.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+#s{position:absolute;left:0;top:0;width:1344px;height:756px;transform-origin:0 0;font-family:Mont,sans-serif;font-weight:800;color:var(--chu)}
+#lop canvas{position:absolute;left:0;top:0;width:1344px;height:756px}
+.a{position:absolute;white-space:nowrap}.pt{top:221px;width:180px;text-align:center;font-size:33px}
+.og{width:121px;height:32px;line-height:32px;border-radius:16px;text-align:center;font-size:22px;background:var(--oGio);color:var(--chuOGio)}.qa{width:122px;height:122px}
+#luat{left:92px;top:157px;width:1124px;height:50px;display:flex;align-items:center;justify-content:center;gap:20px;font-size:30px}#luat i{width:2px;height:34px;background:var(--chu);opacity:.55}#luat i.r{margin:0 34px;opacity:.25}#luat b{background:var(--oGio);color:var(--chuOGio);border-radius:20px;padding:0 17px;line-height:40px;font-size:27px}
+#cl{right:755px;top:calc(648px - var(--nang,0px));font-size:26px;line-height:32px;text-align:right}#cl br{display:none}#cl.hai{top:calc(632px - var(--nang,0px))}#cl.hai br{display:inline}
+#t{position:absolute;left:608px;top:calc(626px - var(--nang,0px));height:74px;display:flex;align-items:center;font:58px Alfa,serif;color:var(--soDongHo);-webkit-text-stroke:7px var(--vienDongHo);paint-order:stroke fill;white-space:nowrap}
+#t span{display:inline-block;width:43px;text-align:center}#t span.c{width:22px}
+#t.cong{animation:nhun .5s}#t.tru{animation:rung .5s}
+@keyframes nhun{40%{transform:scale(1.07)}}@keyframes rung{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+#b{position:absolute;left:146px;top:157px;width:1012px;height:50px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 24px;font-size:25px;background:var(--oGio);color:var(--chuOGio);border-radius:14px;opacity:0;transform:translateY(-8px);transition:.25s;white-space:nowrap}
+#b.h{opacity:1;transform:none}#b .n{overflow:hidden;text-overflow:ellipsis;max-width:380px}#b .g{color:var(--nhan);font-size:29px}
+#b .x{background:var(--nhan);color:var(--chuNhan);border-radius:20px;padding:3px 15px;font-size:20px}
+#r{position:absolute;width:129px;height:42px;border:3px solid var(--oGio);border-radius:22px;opacity:0;box-shadow:0 0 0 3px #fff6ee inset,0 0 18px #ff5c93}
+#r.h{animation:vien .6s 4 alternate}@keyframes vien{from{opacity:.3}to{opacity:1;transform:scale(1.06)}}
+</style>
+<div id="s"><div id="lop"></div><div id="bang"></div><div class="a" id="luat"></div><div class="a" id="cl">THỜI GIAN <br>CÒN LẠI</div><div id="t"></div><div id="b"></div><div id="r"></div></div>
+<script>
+const $=i=>document.getElementById(i),B=$('b'),R=$('r'),T=$('t');
+const fit=()=>$('s').style.transform=`scale(${innerWidth/1344},${innerHeight/756})`;addEventListener('resize',fit);fit();
+// ---- vẽ các lớp ảnh của chủ đề ----
+const MAU={chu:'#6a1a37',oGio:'#a81c47',chuOGio:'#ffffff',soDongHo:'#fff6f4',vienDongHo:'#6a1a37',nhan:'#ffe08a',chuNhan:'#8a1238'};
+const QUA=/*QUA*/null;
+const anhQua=o=>QUA?QUA[o.join('-')]:`/qua/${o.join('-')}.png`;
+const tai=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(Error('Không tải được '+u));i.src=u});
+// AI thường không xuất được nền trong suốt: nếu nền là một màu rực (hồng cánh sen, xanh lá) thì tự xoá.
+function tachNen(g,w,h,mx,my){const im=g.getImageData(0,0,w,h),d=im.data,k=(Math.floor(h*my)*w+Math.floor(w*mx))*4,K=[d[k],d[k+1],d[k+2]];
+ if(d[k+3]<250||Math.max(...K)-Math.min(...K)<150)return;
+ // Nền xanh dương/xanh lá: ở sát nền, lượng màu nền lẫn vào cho biết chính xác độ trong, nên viền sạch.
+ const ch=[2,1].find(c=>K[c]>200&&[0,1,2].every(j=>j===c||K[j]<60));
+ if(ch){const o=[0,1,2].filter(j=>j!==ch),gan=new Uint8Array(w*h),B=6;
+  const lan=(v,b,n)=>{for(let z=Math.max(0,b-B);z<=Math.min(n-1,b+B);z++)v(z)};
+  const ngang=new Uint8Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(Math.hypot(d[i]-K[0],d[i+1]-K[1],d[i+2]-K[2])<60){lan(z=>ngang[y*w+z]=1,x,w)}}
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(ngang[y*w+x])lan(z=>gan[z*w+x]=1,y,h);
+  for(let j=0;j<w*h;j++){const i=j*4,du=d[i+ch]-Math.max(d[i+o[0]],d[i+o[1]]);if(du<=0||(!gan[j]&&du<K[ch]*.25))continue; // xa nền chỉ xoá khi còn ám màu nền rõ
+   let a=1-du/(K[ch]-Math.max(K[o[0]],K[o[1]]));if(a<.06){d[i+3]=0;continue}a=Math.min(1,a);
+   d[i+3]*=a;for(let c=0;c<3;c++)d[i+c]=(d[i+c]-(1-a)*K[c])/a}
+  g.putImageData(im,0,0);return}
+ for(let i=0;i<d.length;i+=4){const x=Math.hypot(d[i]-K[0],d[i+1]-K[1],d[i+2]-K[2]);if(x>=150)continue;
+  const a=Math.max(0,(x-50)/100);d[i+3]*=a;if(a)for(let c=0;c<3;c++)d[i+c]=(d[i+c]-(1-a)*K[c])/a}
+ g.putImageData(im,0,0)}
+async function veLop(u,i){const c=document.createElement('canvas');if(!u)return c;const a=await tai(u),t=document.createElement('canvas');t.width=a.width;t.height=a.height;
+ const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(a,0,0);
+ if(i)tachNen(g,t.width,t.height,i===2?.5:.004,i===2?.5:.004);
+ c.width=2688;c.height=1512;const o=c.getContext('2d');o.imageSmoothingQuality='high';
+ if(i<3){o.drawImage(t,0,0,2688,1512);return c}
+ // logo: cắt sát phần có hình rồi đặt vừa khung giữa phía trên
+ // (chỉ lấy khối hình lớn nhất, bỏ đốm lẻ như dấu ngôi sao Gemini ở góc)
+ const d=g.getImageData(0,0,t.width,t.height).data,H=new Uint32Array(t.height),C=new Uint32Array(t.width);
+ const day=(x,y)=>d[(y*t.width+x)*4+3]>128;
+ for(let y=0;y<t.height;y++)for(let x=0;x<t.width;x++)if(day(x,y))H[y]++;
+ const khoi=(a,n)=>{let b=[0,-1,0],k=null;a.forEach((v,i)=>{if(v>n){if(!k||i-k[1]>a.length*.02)k=[i,i,0];k[1]=i;k[2]+=v;if(k[2]>b[2])b=k}});return b};
+ const[y0,y1]=khoi(H,t.width*.004);for(let y=y0;y<=y1;y++)for(let x=0;x<t.width;x++)if(day(x,y))C[x]++;
+ const[x0,x1]=khoi(C,(y1-y0)*.01);
+ if(x1<=x0)return c;const w=x1-x0+1,h=y1-y0+1,k=Math.min(1060/w,316/h);o.drawImage(t,x0,y0,w,h,1304-w*k/2,166-h*k/2,w*k,h*k);return c}
+let cdCu='',luot=0;
+async function datChuDe(c){const k=JSON.stringify(c);if(k===cdCu)return;cdCu=k;const n=++luot;
+ const l=await Promise.all(c.lop.map((u,i)=>veLop(u,i).catch(e=>{console.error(e);return document.createElement('canvas')})));if(n!==luot)return;
+ for(const m in MAU)$('s').style.setProperty('--'+m,CSS.supports('color',c.mau?.[m])?c.mau[m]:MAU[m]);$('s').style.setProperty('--nang',(Number(c.mau?.nangDongHo)||0)+'px');$('cl').classList.toggle('hai',!!c.mau?.chuDongHoHaiDong);l.splice(1,0,FX.c);$('lop').replaceChildren(...l);FX.dat(c)}
+// ---- hiệu ứng động: nằm ngay trên phông nền, dưới khung và phụ kiện ----
+const FX=(()=>{const c=document.createElement('canvas');c.width=1344;c.height=756;const g=c.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a);
+ let H=null,anh=[],hoa=[],bui=[],tia=[],chop=[],dot=[],cho=0,truoc=0,ma=0;
+ const quang=(mau)=>{const k=document.createElement('canvas');k.width=k.height=128;const q=k.getContext('2d'),r=q.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,`rgba(${mau},1)`);r.addColorStop(.35,`rgba(${mau},.4)`);r.addColorStop(1,`rgba(${mau},0)`);q.fillStyle=r;q.fillRect(0,0,128,128);return k};
+ const CAM=quang('255,170,70'),VANG=quang('255,226,130'),MAU=['255,190,50','255,85,55','255,95,165','255,225,150'].map(quang),NET=['#ffc83c','#ff6a48','#ff78b4','#ffe6a0'];
+ // tách từng cánh hoa trong tấm ảnh (mỗi khối hình rời là một cánh)
+ async function cat(u){const a=await tai(u),t=document.createElement('canvas'),w=t.width=a.width,h=t.height=a.height,q=t.getContext('2d',{willReadFrequently:true});q.drawImage(a,0,0);tachNen(q,w,h,.004,.004);
+  const d=q.getImageData(0,0,w,h).data,da=new Uint8Array(w*h),ra=[];
+  for(let s=0;s<w*h;s++){if(da[s]||d[s*4+3]<129)continue;let n=0,x0=w,y0=h,x1=0,y1=0;const st=[s];da[s]=1;
+   while(st.length){const p=st.pop(),x=p%w,y=(p-x)/w;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+    for(const z of[x&&p-1,x<w-1&&p+1,y&&p-w,y<h-1&&p+w])if(z&&!da[z]&&d[z*4+3]>128){da[z]=1;st.push(z)}}
+   if(n<w*h*.0008)continue;const W=x1-x0+3,K=y1-y0+3,k=96/Math.max(W,K),o=document.createElement('canvas');o.width=Math.ceil(W*k);o.height=Math.ceil(K*k);const e=o.getContext('2d');e.imageSmoothingQuality='high';e.drawImage(t,x0-1,y0-1,W,K,0,0,o.width,o.height);ra.push({o,co:Math.max(W,K)})}
+  const m=Math.max(...ra.map(r=>r.co));return ra.map(r=>({o:r.o,ti:Math.max(.45,r.co/m)}))}
+ const moiHoa=(dau)=>{const x=Math.random()<.45?(Math.random()<.5?R(-10,85):R(1225,1350)):R(0,1344),z=R(.6,1.15);return{a:anh[Math.random()*anh.length|0],x,y:dau?R(-40,756):R(-80,-30),z,v:R(26,48)*z,l:R(10,30),f:R(.4,1),p:R(0,6.3),q:R(-1,1),r:R(0,6.3)}};
+ const moiBui=(dau)=>({x:R(0,1344),y:dau?R(0,756):R(700,770),v:R(6,18),s:R(5,14),p:R(0,6.3),f:R(.8,2.2)});
+ function no(x,y,to){const m=Math.random()*MAU.length|0,m2=(m+1+(Math.random()*3|0))%4;chop.push({x,y,t:0,k:to?190:125,m});
+  // vòng ngoài to, vòng trong khác màu
+  for(const [n,a0,a1,mm] of to?[[84,190,330,m],[36,70,150,m2]]:[[56,130,230,m],[24,50,100,m2]])for(let i=0;i<n;i++){const a=i/n*6.283+R(-.08,.08),v=R(a0,a1);tia.push({x,y,u:Math.cos(a)*v,w:Math.sin(a)*v,t:0,s:R(1.3,2.2),m:Math.random()<.25?3:mm,k:to?R(10,18):R(8,14)})}}
+ // tâm pháo nằm trên mép khung để tia toả ra ngoài phần khung che
+ const mep=()=>{const k=Math.random();return k<.6?[Math.random()<.5?R(130,390):R(920,1190),R(70,135)]:k<.8?[R(60,82),R(260,420)]:[R(1226,1250),R(260,420)]};
+ function ve(now){const dt=Math.min(.1,(now-truoc)/1000);truoc=now;const t=now/1000;g.clearRect(0,0,1344,756);
+  g.globalCompositeOperation='lighter';
+  (H.denLong||[]).forEach(([x,y,r],i)=>{const s=.5+.5*Math.sin(t*(1.1+i%4*.23)+i*1.9)*(.75+.25*Math.sin(t*3.7+i*2.3));g.globalAlpha=.1+.38*s;const k=r*(1.9+.35*s);g.drawImage(CAM,x-k,y-k,2*k,2*k)});
+  bui.forEach((b,i)=>{b.y-=b.v*dt;b.x+=Math.sin(t*.6+b.p)*8*dt;if(b.y<-10)bui[i]=moiBui();g.globalAlpha=.75*Math.pow(.5+.5*Math.sin(t*b.f+b.p),2);g.drawImage(VANG,b.x-b.s/2,b.y-b.s/2,b.s,b.s)});
+  if(H.phaoHoa){cho-=dt;if(cho<0){cho=R(1.8,3.8);no(...mep())}}
+  chop=chop.filter(f=>(f.t+=dt)<.45);for(const f of chop){const e=1-f.t/.45,k=f.k*(.6+.4*(1-e));g.globalAlpha=.5*e*e;g.drawImage(MAU[f.m],f.x-k,f.y-k,2*k,2*k)}
+  tia=tia.filter(p=>(p.t+=dt)<p.s);for(const p of tia){const c=Math.pow(.25,dt);p.u*=c;p.w=p.w*c+34*dt;p.x+=p.u*dt;p.y+=p.w*dt;const e=1-p.t/p.s;g.globalAlpha=Math.min(1,.06+p.t*2)*e*(p.t>p.s*.55?.55+.45*Math.random():1);const k=p.k*(.5+e*.5),d=Math.min(.16,p.t*.6);g.drawImage(MAU[p.m],p.x-k,p.y-k,2*k,2*k);g.strokeStyle=NET[p.m];g.lineWidth=1+1.8*e;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.u*d,p.y-p.w*d);g.stroke()}
+  g.globalCompositeOperation='source-over';
+  const veHoa=h=>{const s=(H.coHoa||42)*h.z*h.a.ti,o=h.a.o,k=s/Math.max(o.width,o.height);g.globalAlpha=.95;g.setTransform(1,0,0,1,h.x+Math.sin(t*h.f+h.p)*h.l,h.y);g.rotate(h.r+t*h.q*.8);g.scale(k*(.35+.65*Math.abs(Math.cos(t*h.f*1.3+h.p))),k);g.drawImage(o,-o.width/2,-o.height/2);g.setTransform(1,0,0,1,0,0)};
+  hoa.forEach((h,i)=>{h.y+=h.v*dt;if(h.y>790)hoa[i]=moiHoa();else veHoa(h)});
+  // đợt lá bay chéo theo gió khi trúng lớn
+  dot=dot.filter(h=>{if((h.tre-=dt)>0)return true;h.x+=h.gx*dt;h.y+=h.v*dt;veHoa(h);return h.y<800&&h.x<1420});
+  g.globalAlpha=1}
+ let vong=0;const lap=now=>{vong=H?requestAnimationFrame(lap):0;if(H&&now-truoc>=30)ve(now)};
+ return{c,buoc(n){for(let i=0;H&&i<n;i++)ve(truoc+33)},async dat(cd){const n=++ma;H=null;hoa=[];bui=[];tia=[];chop=[];dot=[];g.clearRect(0,0,1344,756);const h=cd.mau?.hieuUng;if(!h)return;
+   anh=cd.hoa?await cat(cd.hoa).catch(e=>(console.error(e),[])):[];if(n!==ma)return;
+   H=h;hoa=anh.length?Array.from({length:Math.min(120,h.canhHoa||0)},()=>moiHoa(1)):[];bui=Array.from({length:Math.min(200,h.buiVang||0)},()=>moiBui(1));cho=1.5;if(!vong)vong=requestAnimationFrame(lap)},
+  mung(){if(H?.laBay&&anh.length)for(let i=0;i<Math.min(200,H.laBay)&&dot.length<300;i++)dot.push({...moiHoa(),x:R(-500,1250),y:R(-140,-40),v:R(100,230),gx:R(70,190),q:R(-4,4),f:R(1,2.4),tre:R(0,2.6)});
+   if(H?.phaoHoa)for(let i=0;i<12;i++)setTimeout(()=>H&&no(...mep(),1),i*230)}}})();
+const gio=g=>(g>0?'+':'−')+Math.abs(g)+'h';let bCu='';
+function veBang(qua,luat){const k=JSON.stringify([qua,luat]);if(k===bCu)return;bCu=k;const r=[],el=(t,c,x,y)=>{const e=document.createElement(t);e.className='a '+c;e.style.left=x+'px';if(y!=null)e.style.top=y+'px';r.push(e);return e};
+ const cot=new Set;for(const q of qua){if(!q.o)continue;const x=183.5+187.7*q.o[0],y=168*q.o[1];
+  if(!cot.has(q.o[0])){cot.add(q.o[0]);el('div','pt',x-90).textContent=q.tiLeTrungLon+'%'}
+  el('img','qa',x-61,268+y).src=anhQua(q.o);el('div','og',x-60.5,395+y).textContent=gio(q.gio)}
+ $('bang').replaceChildren(...r);
+ const sp=(t,x,c='')=>{const e=document.createElement(t);e.textContent=x;e.className=c;return e},n=luat.moc%1000?luat.moc:luat.moc/1000+'K';
+ $('luat').replaceChildren(sp('span',`1 fl = ${gio(luat.follow)}`),sp('i',''),sp('span',`${n} tim = ${gio(luat.tim)}`),sp('i','','r'),sp('span','TRÚNG LỚN = THỜI GIAN'),sp('b','×'+luat.heSo))}
+let con=0,chay=false,luc=performance.now(),cu='';
+function ve(){const ms=Math.max(0,con-(chay?performance.now()-luc:0)),s=Math.ceil(ms/1000),p=n=>String(n).padStart(2,'0');
+ const x=`${p(Math.floor(s/3600))}:${p(Math.floor(s/60)%60)}:${p(s%60)}`;
+ if(x!==cu){cu=x;T.replaceChildren(...[...x].map(c=>{const e=document.createElement('span');e.textContent=c;if(c===':')e.className='c';return e}))}}
+setInterval(ve,100);
+const anim=(el,c)=>{el.classList.remove('cong','tru','h');void el.offsetWidth;el.classList.add(c)};
+const q=[];let ban=false;const ngu=ms=>new Promise(r=>setTimeout(r,ms));
+const sp=(c,t)=>{const e=document.createElement('span');e.className=c;e.textContent=t;return e};
+async function phat(){if(ban)return;ban=true;while(q.length){const e=q.shift();
+ const h=(e.gio>0?'+':'−')+Math.abs(e.gio)+'h',parts=[];
+ if(e.loai==='qua')parts.push(sp('n',e.nguoi),sp('',`tặng ${e.ten}${e.so>1?' x'+e.so:''}`),sp('g',h));
+ else if(e.loai==='follow')parts.push(sp('n',e.nguoi),sp('','đã follow'),sp('g',h));
+ else parts.push(sp('n',e.loai==='tim'?`Cả phòng thả ${e.ten}`:e.ten),sp('g',h));
+ if(e.trung)parts.push(sp('x',e.so>1?`TRÚNG LỚN ${e.trung}/${e.so}`:'TRÚNG LỚN'));
+ B.replaceChildren(...parts);B.classList.add('h');anim(T,e.gio>0?'cong':'tru');
+ if(e.o){R.style.left=(183.5+187.7*e.o[0]-64.5)+'px';R.style.top=(390+168*e.o[1])+'px';anim(R,'h')}
+ if(e.trung)FX.mung();
+ await ngu(q.length>5?900:2600);B.classList.remove('h');await ngu(q.length>5?80:280)}ban=false}
+const es=new EventSource('/events');
+es.addEventListener('state',m=>{const s=JSON.parse(m.data);con=s.conLai;chay=s.chay;luc=performance.now();ve();if(s.chuDe){datChuDe(s.chuDe);veBang(s.qua,{...s.luat,moc:s.moc})}if(parent!==window)parent.postMessage('dem-gio-ok','*')});
+es.addEventListener('su-kien',m=>{q.push(JSON.parse(m.data));if(q.length>40)q.shift();phat()});
+es.onerror=()=>{con=Math.max(0,con-(chay?performance.now()-luc:0));chay=false};
+</script></html>

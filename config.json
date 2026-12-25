@@ -1,0 +1,24 @@
+{
+  "tiktokUsername": "",
+  "eulerApiKey": "",
+  "port": 3939,
+  "gioBanDau": "2001:22:41",
+  "gioMoiFollow": 1,
+  "soTimMoiMoc": 1000,
+  "gioMoiMocTim": -1,
+  "heSoTrungLon": 2,
+  "qua": [
+    { "ten": "Bánh sinh nhật",    "ids": [9340],                "gio": 1,     "tiLeTrungLon": 25, "o": [0, 0] },
+    { "ten": "Thả tim",           "ids": [5660],                "gio": 100,   "tiLeTrungLon": 40, "o": [1, 0] },
+    { "ten": "Mãi bên nhau",      "ids": [17589, 17661, 17667], "gio": 200,   "tiLeTrungLon": 50, "o": [2, 0] },
+    { "ten": "Súng bắn tiền",     "ids": [7168],                "gio": 500,   "tiLeTrungLon": 60, "o": [3, 0] },
+    { "ten": "Thiên hà",          "ids": [11046],               "gio": 1000,  "tiLeTrungLon": 80, "o": [4, 0] },
+    { "ten": "Pháo hoa bí ẩn",    "ids": [7529],                "gio": 2000,  "tiLeTrungLon": 90, "o": [5, 0] },
+    { "ten": "Kem ốc quế",        "ids": [5827],                "gio": -1,    "tiLeTrungLon": 25, "o": [0, 1] },
+    { "ten": "Bó hoa",            "ids": [6766, 10994],         "gio": -100,  "tiLeTrungLon": 40, "o": [1, 1] },
+    { "ten": "Sao đêm",           "ids": [13464],               "gio": -200,  "tiLeTrungLon": 50, "o": [2, 1] },
+    { "ten": "Bóng Tình Yêu",     "ids": [10017],               "gio": -500,  "tiLeTrungLon": 60, "o": [3, 1] },
+    { "ten": "Sứa phát sáng",     "ids": [11862],               "gio": -1000, "tiLeTrungLon": 80, "o": [4, 1] },
+    { "ten": "Cooper bay về nhà", "ids": [6862],                "gio": -2000, "tiLeTrungLon": 90, "o": [5, 1] }
+  ]
+}

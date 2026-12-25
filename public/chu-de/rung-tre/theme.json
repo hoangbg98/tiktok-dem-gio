@@ -1,0 +1,18 @@
+{
+  "chu": "#2f4a1e",
+  "oGio": "#3f7a34",
+  "chuOGio": "#fffbe8",
+  "soDongHo": "#ffe08a",
+  "vienDongHo": "#2f5a24",
+  "nhan": "#ffe08a",
+  "chuNhan": "#2f4a1e",
+  "chuDongHoHaiDong": true,
+  "nangDongHo": 12,
+  "hieuUng": {
+    "canhHoa": 60,
+    "coHoa": 54,
+    "buiVang": 60,
+    "phaoHoa": false,
+    "laBay": 200
+  }
+}
